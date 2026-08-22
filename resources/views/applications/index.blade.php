@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <h1 class="font-display text-2xl font-semibold text-ink dark:text-white mb-6">My Applications</h1>
+            <h1 class="font-display text-2xl font-semibold text-ink mb-6">My Applications</h1>
 
             @if (session('success'))
                 <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6">
