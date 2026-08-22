@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="py-12">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
-            <h1 class="font-display text-2xl font-semibold text-ink dark:text-white mb-6">All Candidates</h1>
+            <h1 class="font-display text-2xl font-semibold text-ink mb-6">All Candidates</h1>
 
             @if ($candidates->isEmpty())
                 <div class="panel p-12 text-center">
