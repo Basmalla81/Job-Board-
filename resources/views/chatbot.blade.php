@@ -1,14 +1,14 @@
 <x-app-layout>
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="panel p-6">
                 <div class="flex items-center gap-3 mb-4 pb-4 border-b">
-                    <div class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center text-lg">
+                    <div class="w-10 h-10 rounded-full bg-forest-600 text-white flex items-center justify-center text-lg">
                         🤖
                     </div>
                     <div>
-                        <h1 class="text-lg font-semibold text-gray-900">Job Board Assistant</h1>
-                        <p class="text-xs text-gray-500">Ask me anything about jobs</p>
+                        <h1 class="font-display text-lg font-semibold text-ink">Job Board Assistant</h1>
+                        <p class="text-xs text-ink-soft">Ask me anything about jobs</p>
                     </div>
                 </div>
 
@@ -18,12 +18,12 @@
                     <input
                         type="text"
                         id="chat-input"
-                        class="flex-1 border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        class="flex-1 border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500"
                         placeholder="Type your question..."
                         autocomplete="off"
                         required
                     >
-                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium transition-colors">
+                    <button type="submit" class="bg-forest-600 hover:bg-forest-700 text-white px-5 py-2.5 rounded-lg font-medium transition-colors">
                         Send
                     </button>
                 </form>
@@ -42,8 +42,8 @@
 
             const bubble = document.createElement('div');
             bubble.className = isUser
-                ? 'bg-indigo-600 text-white px-4 py-2.5 rounded-2xl rounded-br-sm max-w-xs text-sm'
-                : 'bg-gray-100 text-gray-800 px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-xs text-sm';
+                ? 'bg-forest-600 text-white px-4 py-2.5 rounded-2xl rounded-br-sm max-w-xs text-sm'
+                : 'bg-paper-dim text-ink px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-xs text-sm';
             bubble.textContent = text;
 
             wrapper.appendChild(bubble);

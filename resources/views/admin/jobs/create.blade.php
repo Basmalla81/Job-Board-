@@ -1,28 +1,28 @@
 <x-app-layout>
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white rounded-xl shadow-sm p-8">
-                <h1 class="text-2xl font-bold text-gray-900 mb-6">Add Job</h1>
+            <div class="panel p-8">
+                <h1 class="font-display text-2xl font-semibold text-ink mb-6">Add Job</h1>
                 <form action="{{ route('admin.jobs.store') }}" method="POST" class="space-y-5">
                     @csrf
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
-                        <input type="text" name="title" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                        <label class="block text-sm font-medium text-ink-soft mb-1">Title</label>
+                        <input type="text" name="title" class="w-full border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500" required>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                        <textarea name="description" rows="4" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required></textarea>
+                        <label class="block text-sm font-medium text-ink-soft mb-1">Description</label>
+                        <textarea name="description" rows="4" class="w-full border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500" required></textarea>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Required Skills</label>
-                        <input type="text" name="required_skills" placeholder="e.g. HTML, CSS, JS" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                        <label class="block text-sm font-medium text-ink-soft mb-1">Required Skills</label>
+                        <input type="text" name="required_skills" placeholder="e.g. HTML, CSS, JS" class="w-full border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500" required>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                        <select name="category_id" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <label class="block text-sm font-medium text-ink-soft mb-1">Category</label>
+                        <select name="category_id" class="w-full border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500">
                             <option value="">-- None --</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -32,12 +32,12 @@
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                            <input type="text" name="location" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <label class="block text-sm font-medium text-ink-soft mb-1">Location</label>
+                            <input type="text" name="location" class="w-full border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500" required>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Work Type</label>
-                            <select name="work_type" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <label class="block text-sm font-medium text-ink-soft mb-1">Work Type</label>
+                            <select name="work_type" class="w-full border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500" required>
                                 <option value="remote">Remote</option>
                                 <option value="on-site">On-site</option>
                                 <option value="hybrid">Hybrid</option>
@@ -47,16 +47,16 @@
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Salary</label>
-                            <input type="number" step="0.01" name="salary" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <label class="block text-sm font-medium text-ink-soft mb-1">Salary</label>
+                            <input type="number" step="0.01" name="salary" class="w-full border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Application Deadline</label>
-                            <input type="date" name="application_deadline" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <label class="block text-sm font-medium text-ink-soft mb-1">Application Deadline</label>
+                            <input type="date" name="application_deadline" class="w-full border border-[#D9DAD0] rounded-lg p-2.5 focus:ring-2 focus:ring-forest-500 focus:border-forest-500" required>
                         </div>
                     </div>
 
-                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-medium transition-colors">Save</button>
+                    <button type="submit" class="bg-forest-600 hover:bg-forest-700 text-white px-6 py-2.5 rounded-lg font-medium transition-colors">Save</button>
                 </form>
             </div>
         </div>

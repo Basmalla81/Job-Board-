@@ -1,24 +1,134 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import url('https://fonts.bunny.net/css?family=fraunces:500,600,600i,700|inter:400,500,600,700|ibm-plex-mono:500,600&display=swap');
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fraunces', ui-serif, Georgia, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --color-brand-50: #eef2ff;
-    --color-brand-100: #e0e7ff;
-    --color-brand-200: #c7d2fe;
-    --color-brand-300: #a5b4fc;
-    --color-brand-400: #818cf8;
-    --color-brand-500: #6366f1;
-    --color-brand-600: #4f46e5;
-    --color-brand-700: #4338ca;
-    --color-brand-800: #3730a3;
-    --color-brand-900: #312e81;
+    /* Surfaces */
+    --color-paper: #F6F7F1;
+    --color-paper-dim: #EDEFE6;
+    --color-ink: #17241E;
+    --color-ink-soft: #4B564E;
+
+    /* Brand - forest green (growth / opportunity) */
+    --color-forest-50: #EEF5F0;
+    --color-forest-100: #D7E9DC;
+    --color-forest-200: #B2D3BC;
+    --color-forest-300: #85B695;
+    --color-forest-400: #5C9871;
+    --color-forest-500: #3D7E56;
+    --color-forest-600: #2F6B48;
+    --color-forest-700: #25553A;
+    --color-forest-800: #1E442F;
+    --color-forest-900: #163325;
+
+    /* Accent - stamped amber (the "new listing" ink) */
+    --color-amber-50: #FDF6E7;
+    --color-amber-100: #FAEAC4;
+    --color-amber-200: #F3D385;
+    --color-amber-300: #EABE58;
+    --color-amber-400: #DFA738;
+    --color-amber-500: #C6902B;
+    --color-amber-600: #A47623;
+    --color-amber-700: #7E5A1B;
+    --color-amber-800: #5C4114;
+    --color-amber-900: #3E2C0D;
+
+    /* Alert */
+    --color-brick-50: #FBEEEC;
+    --color-brick-100: #F3D2CC;
+    --color-brick-500: #B54A3A;
+    --color-brick-600: #9C3C2E;
+    --color-brick-700: #7C3024;
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer components {
+    /* --- Ticket-stub card: the site's signature element --- */
+    .ticket {
+        position: relative;
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #E4E4DA;
+        overflow: hidden;
+    }
+
+    .ticket-seam {
+        position: relative;
+        border-top: 1.5px dashed #D6D6C8;
+    }
+
+    .ticket-seam::before,
+    .ticket-seam::after {
+        content: '';
+        position: absolute;
+        top: -8px;
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: var(--color-paper);
+        border: 1px solid #E4E4DA;
+    }
+
+    .ticket-seam::before { left: -9px; }
+    .ticket-seam::after { right: -9px; }
+
+    .stamp {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        font-size: .68rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        padding: .2rem .55rem;
+        border: 1.5px solid currentColor;
+        border-radius: 6px;
+        transform: rotate(-2deg);
+    }
+
+    /* --- Buttons --- */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        font-weight: 600;
+        font-size: .875rem;
+        padding: .625rem 1.25rem;
+        border-radius: 9px;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+        background: var(--color-forest-600);
+        color: white;
+    }
+    .btn-primary:hover { background: var(--color-forest-700); }
+
+    .btn-secondary {
+        background: white;
+        color: var(--color-ink);
+        border: 1px solid #D9DAD0;
+    }
+    .btn-secondary:hover { background: var(--color-paper-dim); }
+
+    .btn-ghost {
+        background: transparent;
+        color: var(--color-ink-soft);
+    }
+    .btn-ghost:hover { color: var(--color-ink); }
+
+    /* --- Panels --- */
+    .panel {
+        background: white;
+        border: 1px solid #E4E4DA;
+        border-radius: 14px;
+    }
 }

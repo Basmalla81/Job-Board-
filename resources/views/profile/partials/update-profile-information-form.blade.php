@@ -1,14 +1,4 @@
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
-            {{ __('Profile Information') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {{ __("Update your account's profile information and email address.") }}
-        </p>
-    </header>
-
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
@@ -16,6 +6,20 @@
     <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data">
         @csrf
         @method('patch')
+
+        <div class="flex flex-col items-center text-center pb-6 mb-2 border-b border-[#E4E4DA]">
+            @if ($user->image)
+                <img src="{{ asset('storage/' . $user->image) }}" alt="{{ $user->name }}" class="w-24 h-24 rounded-full object-cover border-2 border-[#E4E4DA] mb-3">
+            @else
+                <div class="w-24 h-24 rounded-full bg-forest-50 text-forest-700 flex items-center justify-center text-3xl font-semibold border-2 border-[#E4E4DA] mb-3">
+                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                </div>
+            @endif
+            <label for="image" class="cursor-pointer text-sm font-medium text-forest-700 hover:underline">
+                Change Photo
+            </label>
+            <input id="image" name="image" type="file" class="hidden" onchange="this.form.submit()" />
+        </div>
 
         <div>
             <x-input-label for="name" :value="__('Name')" />
@@ -30,10 +34,10 @@
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>
-                    <p class="text-sm mt-2 text-gray-800 dark:text-gray-200">
+                    <p class="text-sm mt-2 text-ink dark:text-gray-200">
                         {{ __('Your email address is unverified.') }}
 
-                        <button form="send-verification" class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
+                        <button form="send-verification" class="underline text-sm text-ink-soft dark:text-ink-soft/70 hover:text-ink dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-forest-500 dark:focus:ring-offset-gray-800">
                             {{ __('Click here to re-send the verification email.') }}
                         </button>
                     </p>
@@ -69,25 +73,20 @@
 
         <div>
             <x-input-label for="bio" value="Bio" />
-            <textarea id="bio" name="bio" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">{{ old('bio', $user->bio) }}</textarea>
-        </div>
-
-        <div>
-            <x-input-label for="image" value="Profile Image" />
-            <input id="image" name="image" type="file" class="mt-1 block w-full text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            <textarea id="bio" name="bio" class="mt-1 block w-full border-[#D9DAD0] rounded-md shadow-sm">{{ old('bio', $user->bio) }}</textarea>
         </div>
 
         <div>
             <x-input-label for="resume" value="Resume (CV)" />
             @if ($user->resume)
-                <p class="text-sm text-gray-600 mb-2">
+                <p class="text-sm text-ink-soft mb-2">
                     Current file:
-                    <a href="{{ asset('storage/' . $user->resume) }}" target="_blank" class="text-indigo-600 underline">
+                    <a href="{{ asset('storage/' . $user->resume) }}" target="_blank" class="text-forest-600 underline">
                         View uploaded CV
                     </a>
                 </p>
             @endif
-            <input id="resume" name="resume" type="file" class="mt-1 block w-full text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            <input id="resume" name="resume" type="file" class="mt-1 block w-full text-sm text-ink-soft file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-forest-50 file:text-forest-700 hover:file:bg-forest-100" />
         </div>
 
         <div class="flex items-center gap-4">
@@ -99,7 +98,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600 dark:text-gray-400"
+                    class="text-sm text-ink-soft dark:text-ink-soft/70"
                 >{{ __('Saved.') }}</p>
             @endif
         </div>
