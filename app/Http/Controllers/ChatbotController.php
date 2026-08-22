@@ -6,7 +6,7 @@ use App\Models\Job;
 use App\Models\JobApplication;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
 
 class ChatbotController extends Controller
 {
@@ -14,113 +14,81 @@ class ChatbotController extends Controller
     {
         $request->validate(['message' => 'required|string']);
 
-        $message = strtolower($request->input('message'));
         $user = auth()->user();
+        $context = $this->buildContext($user);
 
-        if ($user->role === 'admin') {
-            $reply = $this->handleAdminQuestion($message);
-        } else {
-            $reply = $this->handleCandidateQuestion($message, $user);
-        }
+        $reply = $this->askGroq($request->input('message'), $context, $user);
 
         return response()->json(['reply' => $reply]);
     }
 
-    private function handleCandidateQuestion(string $message, User $user): string
+    private function buildContext(User $user): string
     {
-        if (Str::contains($message, ['best job', 'suitable', 'recommend'])) {
-            return $this->recommendJobs($user);
-        }
+        if ($user->role === 'admin') {
+            $totalCandidates = User::where('role', 'candidate')->count();
+            $totalJobs = Job::count();
+            $totalApplications = JobApplication::count();
 
-        if (Str::contains($message, ['match my skill', 'skills match'])) {
-            return $this->matchSkills($user);
-        }
-
-        if (Str::contains($message, ['what skills', 'should i learn', 'learn'])) {
-            return $this->suggestSkillsToLearn($user);
-        }
-
-        return "I can help you with: best jobs for you, jobs matching your skills, or skills you should learn. Try asking one of these!";
-    }
-
-    private function handleAdminQuestion(string $message): string
-    {
-        if (Str::contains($message, ['how many candidate', 'number of candidate'])) {
-            $count = User::where('role', 'candidate')->count();
-            return "There are {$count} registered candidates.";
-        }
-
-        if (Str::contains($message, ['most application', 'most applied'])) {
-            $job = Job::withCount('applications')->orderByDesc('applications_count')->first();
-            if (!$job) {
-                return "No applications found yet.";
+            $jobLines = [];
+            foreach (Job::with('category')->get() as $j) {
+                $categoryName = $j->category ? $j->category->name : 'General';
+                $salary = $j->salary ? number_format($j->salary) : 'not specified';
+                $jobLines[] = '- ' . $j->title . ' (' . $categoryName . ', ' . $j->location . ', ' . $j->work_type . '), salary: ' . $salary;
             }
-            return "The job with the most applications is \"{$job->title}\" with {$job->applications_count} applications.";
+            $jobsList = implode("\n", $jobLines);
+
+            $text = "You are an assistant for the admin of a job board platform. Current data:\n";
+            $text .= "Total candidates: " . $totalCandidates . "\n";
+            $text .= "Total jobs: " . $totalJobs . "\n";
+            $text .= "Total applications: " . $totalApplications . "\n";
+            $text .= "Jobs list:\n" . $jobsList . "\n\n";
+            $text .= "Answer the admin's questions using this data when relevant. Be concise and helpful.";
+
+            return $text;
         }
 
-        if (Str::contains($message, ['list all', 'available jobs', 'all jobs'])) {
-            $jobs = Job::pluck('title')->take(10);
-            if ($jobs->isEmpty()) {
-                return "There are no jobs available right now.";
+        $jobLines = [];
+        foreach (Job::with('category')->get() as $j) {
+            $categoryName = $j->category ? $j->category->name : 'General';
+            $salary = $j->salary ? number_format($j->salary) : 'not specified';
+            $jobLines[] = '- ' . $j->title . ' (' . $categoryName . '), skills needed: ' . $j->required_skills . ', location: ' . $j->location . ', type: ' . $j->work_type . ', salary: ' . $salary;
+        }
+        $jobsList = implode("\n", $jobLines);
+
+        $skills = $user->skills ? $user->skills : 'not set';
+        $jobTitle = $user->job_title ? $user->job_title : 'not set';
+        $bio = $user->bio ? $user->bio : 'not set';
+
+        $text = "You are a career assistant for a candidate on a job board platform.\n";
+        $text .= "Candidate profile: Name: " . $user->name . ", Job Title: " . $jobTitle . ", Skills: " . $skills . ", Bio: " . $bio . "\n\n";
+        $text .= "Available jobs:\n" . $jobsList . "\n\n";
+        $text .= "Answer the candidate's questions using this data when relevant (e.g. recommend jobs matching their skills, suggest skills to learn). You can also answer general career-related questions. Be concise and friendly.";
+
+        return $text;
+    }
+
+    private function askGroq(string $message, string $context, User $user): string
+    {
+        try {
+            $response = Http::withToken(config('services.groq.key'))
+                ->timeout(20)
+                ->post('https://api.groq.com/openai/v1/chat/completions', [
+                    'model' => 'openai/gpt-oss-120b',
+                    'messages' => [
+                        ['role' => 'system', 'content' => $context],
+                        ['role' => 'user', 'content' => $message],
+                    ],
+                    'temperature' => 0.7,
+                    'max_tokens' => 500,
+                ]);
+
+            if ($response->successful()) {
+                return $response->json('choices.0.message.content') ?? 'Sorry, I could not generate a response.';
             }
-            return "Available jobs: " . $jobs->implode(', ');
+
+            return 'DEBUG ERROR: ' . $response->status() . ' - ' . $response->body();
+        } catch (\Exception $e) {
+            return 'DEBUG ERROR: ' . $e->getMessage();
         }
-
-        if (Str::contains($message, ['programming category', 'category'])) {
-            $categoryName = 'Programming';
-            $jobs = Job::whereHas('category', fn ($q) => $q->where('name', 'like', "%{$categoryName}%"))->pluck('title');
-            if ($jobs->isEmpty()) {
-                return "No jobs found in the {$categoryName} category.";
-            }
-            return "Jobs in {$categoryName}: " . $jobs->implode(', ');
-        }
-
-        return "I can help you with: number of registered candidates, job with most applications, list of all jobs, or jobs in a specific category.";
-    }
-
-    private function recommendJobs(User $user): string
-    {
-        if (empty($user->skills) && empty($user->job_title)) {
-            return "Please complete your profile (skills and job title) so I can recommend jobs for you.";
-        }
-
-        $skills = collect(explode(',', $user->skills ?? ''))->map(fn ($s) => trim(strtolower($s)))->filter();
-
-        $jobs = Job::all()->filter(function ($job) use ($skills, $user) {
-            $jobSkills = strtolower($job->required_skills);
-            $matchesSkill = $skills->contains(fn ($skill) => Str::contains($jobSkills, $skill));
-            $matchesTitle = $user->job_title && Str::contains(strtolower($job->title), strtolower($user->job_title));
-            return $matchesSkill || $matchesTitle;
-        })->take(5);
-
-        if ($jobs->isEmpty()) {
-            return "I couldn't find jobs matching your profile yet. Try browsing all available jobs.";
-        }
-
-        return "Based on your profile, here are jobs for you: " . $jobs->pluck('title')->implode(', ');
-    }
-
-    private function matchSkills(User $user): string
-    {
-        return $this->recommendJobs($user);
-    }
-
-    private function suggestSkillsToLearn(User $user): string
-    {
-        $allSkills = Job::pluck('required_skills')
-            ->flatMap(fn ($s) => explode(',', $s))
-            ->map(fn ($s) => trim($s))
-            ->filter()
-            ->unique();
-
-        $userSkills = collect(explode(',', $user->skills ?? ''))->map(fn ($s) => trim(strtolower($s)));
-
-        $missing = $allSkills->filter(fn ($skill) => !$userSkills->contains(strtolower($skill)))->take(5);
-
-        if ($missing->isEmpty()) {
-            return "You already have a great skill set covering most available jobs!";
-        }
-
-        return "Consider learning these skills to unlock more opportunities: " . $missing->implode(', ');
     }
 }

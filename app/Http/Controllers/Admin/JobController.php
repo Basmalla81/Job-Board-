@@ -82,4 +82,15 @@ class JobController extends Controller
         $applications = JobApplication::with('user', 'job')->get();
         return view('admin.applications', compact('applications'));
     }
+
+    public function updateApplicationStatus(Request $request, JobApplication $application)
+    {
+    $request->validate([
+        'status' => 'required|in:accepted,rejected',
+    ]);
+
+    $application->update(['status' => $request->status]);
+
+    return back()->with('success', 'Application status updated.');
+    }
 }

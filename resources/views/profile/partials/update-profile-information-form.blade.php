@@ -74,12 +74,20 @@
 
         <div>
             <x-input-label for="image" value="Profile Image" />
-            <input id="image" name="image" type="file" class="mt-1 block w-full" />
+            <input id="image" name="image" type="file" class="mt-1 block w-full text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
         </div>
 
         <div>
             <x-input-label for="resume" value="Resume (CV)" />
-            <input id="resume" name="resume" type="file" class="mt-1 block w-full" />
+            @if ($user->resume)
+                <p class="text-sm text-gray-600 mb-2">
+                    Current file:
+                    <a href="{{ asset('storage/' . $user->resume) }}" target="_blank" class="text-indigo-600 underline">
+                        View uploaded CV
+                    </a>
+                </p>
+            @endif
+            <input id="resume" name="resume" type="file" class="mt-1 block w-full text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
         </div>
 
         <div class="flex items-center gap-4">

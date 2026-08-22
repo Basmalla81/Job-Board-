@@ -10,14 +10,20 @@ class JobApplicationController extends Controller
 {
     public function store(Job $job)
     {
-        $exists = auth()->user()->jobApplications()->where('job_id', $job->id)->exists();
+        $user = auth()->user();
+
+        if (empty($user->skills) || empty($user->resume)) {
+            return back()->with('error', 'Please complete your profile (skills and resume/CV) before applying.');
+        }
+
+        $exists = $user->jobApplications()->where('job_id', $job->id)->exists();
 
         if ($exists) {
             return back()->with('error', 'You already applied for this job.');
-        }
+        }   
 
         JobApplication::create([
-            'user_id' => auth()->id(),
+            'user_id' => $user->id,
             'job_id' => $job->id,
             'status' => 'pending',
         ]);

@@ -48,15 +48,18 @@
 
                 @if ($hasApplied)
                     <p class="text-green-700 font-medium">✓ You have already applied for this job.</p>
+                @elseif (empty(auth()->user()->skills) || empty(auth()->user()->resume))
+                    <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg text-sm">
+                        Please <a href="{{ route('profile.edit') }}" class="underline font-medium">complete your profile</a> (add your skills and upload your resume/CV) before applying.
+                    </div>
                 @else
                     <form action="{{ route('jobs.apply', $job->id) }}" method="POST">
                         @csrf
                         <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-medium transition-colors">
-                            Apply Now
+                        Apply Now
                         </button>
                     </form>
                 @endif
-
                 <a href="{{ route('jobs.index') }}" class="inline-block mt-6 text-sm text-indigo-600 hover:underline">← Back to jobs</a>
             </div>
         </div>

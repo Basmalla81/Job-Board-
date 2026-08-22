@@ -40,6 +40,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::resource('categories', CategoryController::class)->names('admin.categories');
     Route::get('/candidates', [AdminJobController::class, 'candidates'])->name('admin.candidates');
     Route::get('/applications', [AdminJobController::class, 'applications'])->name('admin.applications');
+    Route::patch('/applications/{application}/status', [AdminJobController::class, 'updateApplicationStatus'])->name('admin.applications.updateStatus');
 });
 
 require __DIR__.'/auth.php';
