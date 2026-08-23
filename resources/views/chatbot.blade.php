@@ -35,6 +35,7 @@
         const chatBox = document.getElementById('chat-box');
         const chatForm = document.getElementById('chat-form');
         const chatInput = document.getElementById('chat-input');
+        const chatSendBtn = chatForm.querySelector('button[type="submit"]');
 
         function addMessage(text, isUser) {
             const wrapper = document.createElement('div');
@@ -51,6 +52,34 @@
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
+        function showTypingIndicator() {
+            const wrapper = document.createElement('div');
+            wrapper.id = 'typing-indicator';
+            wrapper.className = 'flex justify-start';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bg-paper-dim px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1.5';
+            bubble.innerHTML = `
+                <span class="w-1.5 h-1.5 rounded-full bg-ink-soft/60 animate-bounce" style="animation-delay: 0ms"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-ink-soft/60 animate-bounce" style="animation-delay: 150ms"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-ink-soft/60 animate-bounce" style="animation-delay: 300ms"></span>
+            `;
+
+            wrapper.appendChild(bubble);
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typing-indicator')?.remove();
+        }
+
+        function setSending(isSending) {
+            chatInput.disabled = isSending;
+            chatSendBtn.disabled = isSending;
+            chatSendBtn.classList.toggle('opacity-50', isSending);
+        }
+
         chatForm.addEventListener('submit', async function (e) {
             e.preventDefault();
             const message = chatInput.value.trim();
@@ -58,6 +87,8 @@
 
             addMessage(message, true);
             chatInput.value = '';
+            setSending(true);
+            showTypingIndicator();
 
             try {
                 const response = await fetch('{{ route('chatbot.ask') }}', {
@@ -71,9 +102,14 @@
                 });
 
                 const data = await response.json();
+                hideTypingIndicator();
                 addMessage(data.reply ?? 'Sorry, something went wrong.', false);
             } catch (error) {
+                hideTypingIndicator();
                 addMessage('Error connecting to the assistant.', false);
+            } finally {
+                setSending(false);
+                chatInput.focus();
             }
         });
     </script>
