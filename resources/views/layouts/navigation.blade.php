@@ -6,8 +6,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center gap-2">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
-                        <x-application-logo class="block h-7 w-auto fill-current text-forest-700" />
-                        <span class="font-display font-semibold text-lg text-ink tracking-tight hidden sm:inline">AI Job Board</span>
+                        <span class="font-display font-semibold text-lg text-ink tracking-tight">AI Job Board</span>
                     </a>
                 </div>
 
